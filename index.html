@@ -1,0 +1,255 @@
+<title>QR Stamp</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="QR code generator. Type or paste any text, link, or payload and a scannable QR code is drawn live in the browser. Choose the error-correction level and pixel size, and see the QR version and module count. Draft is saved locally.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{
+  /* QR Stamp — utilitarian "scanner green" identity on cool paper gray.
+     Type: Space Grotesk (display) + Inter (body) + JetBrains Mono (data).
+     Layout: two cards side by side — form left, live QR right; stacks under 760px. */
+  --bg:#F2F5F3; --fg:#141D19; --muted:#5B6C64; --surface:#FFFFFF;
+  --line:#DCE3DF; --accent:#0E7A55; --accent-soft:#E1F0E9; --on-accent:#FFFFFF;
+  --danger:#BE4028; --tile:#FFFFFF;
+  --display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1411; --fg:#E7EFEA; --muted:#8CA297; --surface:#151D19;
+    --line:#26332C; --accent:#2FBF8B; --accent-soft:#122A20; --on-accent:#08130E;
+    --danger:#F0876C; --tile:#FFFFFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --fg:#E7EFEA; --muted:#8CA297; --surface:#151D19;
+  --line:#26332C; --accent:#2FBF8B; --accent-soft:#122A20; --on-accent:#08130E;
+  --danger:#F0876C; --tile:#FFFFFF;
+  color-scheme: dark;
+}
+body{ background:var(--bg); color:var(--fg); font-family:var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:24px 40px; font-size:15px; }
+.wrap{ max-width:960px; margin:0 auto; }
+
+.top{ display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+.mark{ width:38px; height:38px; flex:none; background:var(--fg); border-radius:10px;
+  display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:3px; padding:7px; }
+.mark i{ background:var(--bg); border-radius:1.5px; }
+.mark i:nth-child(5){ background:var(--accent); }
+h1{ font-family:var(--display); font-weight:700; font-size:24px; line-height:1.1; margin:0; text-wrap:balance; }
+.tag{ margin:2px 0 0; color:var(--muted); font-size:13.5px; }
+
+.grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
+@media (min-width:760px){ .grid{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+
+.card{ background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  padding:18px 18px 20px; min-width:0; }
+.lab{ display:block; font-size:11px; font-weight:600; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--muted); margin:0 0 8px; }
+
+textarea#content{ width:100%; box-sizing:border-box; min-height:150px; resize:vertical;
+  border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg);
+  font-family:var(--mono); font-size:13.5px; line-height:1.55; padding:12px 13px; }
+textarea#content::placeholder{ color:var(--muted); opacity:.75; }
+textarea#content:focus-visible, .seg button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+.count{ font-family:var(--mono); font-size:12px; color:var(--muted); margin:8px 0 0; }
+.count.over{ color:var(--danger); font-weight:600; }
+
+.opt{ margin-top:18px; }
+.seg{ display:flex; flex-wrap:wrap; gap:6px; }
+.seg button{ font-family:var(--mono); font-size:13px; font-weight:600; color:var(--fg);
+  background:transparent; border:1px solid var(--line); border-radius:9px; padding:7px 12px;
+  cursor:pointer; }
+.seg button:hover{ border-color:var(--accent); }
+.seg button[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+.hint{ margin:8px 0 0; font-size:12.5px; color:var(--muted); }
+
+.spec{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px;
+  margin:20px 0 0; padding:14px 0 0; border-top:1px solid var(--line); }
+@media (min-width:430px){ .spec{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.spec dt{ font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.spec dd{ margin:3px 0 0; font-family:var(--mono); font-size:14px; font-weight:600; }
+
+.prev{ text-align:center; }
+.qr-tile{ background:var(--tile); border:1px solid var(--line); border-radius:12px;
+  padding:18px; max-width:380px; margin:0 auto; }
+#qr{ display:block; width:100%; max-width:320px; height:auto; image-rendering:pixelated; margin:0 auto; }
+@media (prefers-reduced-motion: no-preference){ #qr{ animation:pop .18s ease; } }
+@keyframes pop{ from{ transform:scale(.97); opacity:.4; } }
+.empty{ height:280px; display:flex; align-items:center; justify-content:center;
+  border:2px dashed #B9C4BE; border-radius:10px; color:#5B6C64; font-size:13.5px; padding:16px; }
+.err{ color:var(--danger); font-size:13px; margin:12px 0 0; }
+.save{ margin:14px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5; max-width:340px; margin-inline:auto; }
+.printbtn{ display:block; margin:14px auto 0; font-family:var(--body); font-size:13.5px; font-weight:600;
+  color:var(--accent); background:transparent; border:1.5px solid var(--accent); border-radius:9px;
+  padding:8px 16px; cursor:pointer; }
+.printbtn:hover{ background:var(--accent); color:var(--on-accent); }
+.printbtn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+@media print{
+  body{ background:#FFFFFF; color:#000000; padding:0; }
+  .top, .formcard, .save, .err, .empty, .printbtn{ display:none !important; }
+  .grid{ display:block; }
+  .card.prev{ border:none; padding:0; background:none; }
+  .qr-tile{ border:none; padding:0; margin:10mm 0 0 10mm; }
+  #qr{ width:3.5cm; height:3.5cm; margin:0; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    <div>
+      <h1>QR Stamp</h1>
+      <p class="tag">Text in, scannable code out.</p>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card formcard" aria-label="Content and options">
+      <label class="lab" for="content">Content</label>
+      <textarea id="content" spellcheck="false" placeholder="Paste a link, a plain string, a phone number, Wi-Fi settings — anything you want encoded."></textarea>
+      <p class="count" id="countline"><span id="bytes">0</span> bytes · max <span id="maxb">2331</span> at this level</p>
+
+      <div class="opt">
+        <span class="lab">Error correction</span>
+        <div class="seg" id="ec" role="group" aria-label="Error correction level">
+          <button type="button" data-v="L" aria-pressed="false">L · 7%</button>
+          <button type="button" data-v="M" aria-pressed="true">M · 15%</button>
+          <button type="button" data-v="Q" aria-pressed="false">Q · 25%</button>
+          <button type="button" data-v="H" aria-pressed="false">H · 30%</button>
+        </div>
+        <p class="hint">Higher levels survive scratches and smudges, but hold less data.</p>
+      </div>
+
+      <div class="opt">
+        <span class="lab">Pixel size</span>
+        <div class="seg" id="size" role="group" aria-label="Pixel size">
+          <button type="button" data-v="256" aria-pressed="false">256</button>
+          <button type="button" data-v="512" aria-pressed="true">512</button>
+          <button type="button" data-v="1024" aria-pressed="false">1024</button>
+        </div>
+      </div>
+
+      <dl class="spec">
+        <div><dt>Version</dt><dd id="sVer">–</dd></div>
+        <div><dt>Modules</dt><dd id="sMod">–</dd></div>
+        <div><dt>EC level</dt><dd id="sEc">M</dd></div>
+        <div><dt>Quiet zone</dt><dd>4</dd></div>
+      </dl>
+    </section>
+
+    <section class="card prev" aria-label="Generated QR code">
+      <div class="qr-tile">
+        <canvas id="qr" hidden></canvas>
+        <div class="empty" id="empty">Enter text on the left and the code appears here.</div>
+      </div>
+      <button type="button" id="printbtn" class="printbtn" hidden>Print — 3.5 cm, top-left of A4</button>
+      <p class="err" id="err" role="alert" hidden></p>
+      <p class="save">Save it by right-clicking the code (desktop) or long-pressing (phone), then choosing “Save image”. Everything runs locally in your browser — nothing is sent anywhere.</p>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.1/qrcode.min.js"></script>
+<script>
+(function(){
+  var EC = { L: 2953, M: 2331, Q: 1663, H: 1273 };
+  var input = document.getElementById('content');
+  var canvas = document.getElementById('qr');
+  var emptyEl = document.getElementById('empty');
+  var errEl = document.getElementById('err');
+  var printBtn = document.getElementById('printbtn');
+  var countline = document.getElementById('countline');
+  var bytesEl = document.getElementById('bytes');
+  var maxEl = document.getElementById('maxb');
+  var sVer = document.getElementById('sVer');
+  var sMod = document.getElementById('sMod');
+  var sEc = document.getElementById('sEc');
+  var enc = new TextEncoder();
+  var ec = 'M', size = 512;
+
+  function press(groupEl, val){
+    Array.prototype.forEach.call(groupEl.children, function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-v') === val ? 'true' : 'false');
+    });
+  }
+  document.getElementById('ec').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    ec = b.getAttribute('data-v'); press(this, ec); render();
+  });
+  document.getElementById('size').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    size = parseInt(b.getAttribute('data-v'), 10); press(this, String(size)); render();
+  });
+  printBtn.addEventListener('click', function(){
+    if (size < 512) {
+      QRCode.toCanvas(canvas, input.value, {
+        width: 512, margin: 4, errorCorrectionLevel: ec,
+        color: { dark: '#000000', light: '#FFFFFF' }
+      }).then(function(){ window.print(); render(); });
+    } else {
+      window.print();
+    }
+  });
+
+  function fail(msg){ errEl.textContent = msg; errEl.hidden = false; }
+  function ok(){ errEl.hidden = true; }
+
+  function render(){
+    var text = input.value;
+    printBtn.hidden = true;
+    try { localStorage.setItem('qrstamp.draft', text); } catch(e){}
+    var bytes = enc.encode(text).length;
+    bytesEl.textContent = bytes;
+    maxEl.textContent = EC[ec];
+    if (bytes > EC[ec]){
+      countline.classList.add('over');
+      fail('Too long: ' + bytes + ' bytes, but the max at error-correction ' + ec +
+        ' is ' + EC[ec] + '. Shorten the text or lower the level.');
+      return;
+    }
+    countline.classList.remove('over');
+    if (!text.length){
+      ok(); canvas.hidden = true; emptyEl.hidden = false;
+      sVer.textContent = sMod.textContent = '–';
+      return;
+    }
+    if (typeof QRCode === 'undefined'){
+      fail('The QR library did not load. Check your connection and reload.');
+      return;
+    }
+    try {
+      var sym = QRCode.create(text, { errorCorrectionLevel: ec });
+      QRCode.toCanvas(canvas, text, {
+        width: size, margin: 4, errorCorrectionLevel: ec,
+        color: { dark: '#000000', light: '#FFFFFF' }
+      }).then(function(){
+        canvas.hidden = false; emptyEl.hidden = true; ok();
+        printBtn.hidden = false;
+        var v = parseInt(sym.version, 10);
+        sVer.textContent = v ? v : '–';
+        var m = v >= 1 ? v * 4 + 17 : null;
+        sMod.textContent = m ? m + ' × ' + m : '–';
+        sEc.textContent = ec;
+      }).catch(function(){
+        fail('This content could not be encoded as a QR code.');
+      });
+    } catch(e){
+      fail('This content could not be encoded as a QR code.');
+    }
+  }
+
+  input.addEventListener('input', render);
+  try {
+    var d = localStorage.getItem('qrstamp.draft');
+    if (d) input.value = d;
+  } catch(e){}
+  render();
+})();
+</script>
