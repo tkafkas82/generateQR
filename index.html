@@ -97,7 +97,7 @@ textarea#content:focus-visible, .seg button:focus-visible{ outline:2px solid var
   .grid{ display:block; }
   .card.prev{ border:none; padding:0; background:none; }
   .qr-tile{ border:none; padding:0; margin:10mm 0 0 10mm; }
-  #qr{ width:3.5cm; height:3.5cm; margin:0; }
+  #qr{ width:3.5cm; height:auto; margin:0; image-rendering:auto; }
 }
 </style>
 
@@ -192,12 +192,18 @@ textarea#content:focus-visible, .seg button:focus-visible{ outline:2px solid var
       QRCode.toCanvas(canvas, input.value, {
         width: 512, margin: 4, errorCorrectionLevel: ec,
         color: { dark: '#000000', light: '#FFFFFF' }
-      }).then(function(){ window.print(); render(); });
+      }).then(function(){ clean(); window.print(); render(); });
     } else {
       window.print();
     }
   });
 
+  function clean(){
+    // the library writes inline width/height styles on the canvas;
+    // they would fight the sheet and print CSS, so strip them
+    canvas.style.width = '';
+    canvas.style.height = '';
+  }
   function fail(msg){ errEl.textContent = msg; errEl.hidden = false; }
   function ok(){ errEl.hidden = true; }
 
@@ -230,6 +236,7 @@ textarea#content:focus-visible, .seg button:focus-visible{ outline:2px solid var
         width: size, margin: 4, errorCorrectionLevel: ec,
         color: { dark: '#000000', light: '#FFFFFF' }
       }).then(function(){
+        clean();
         canvas.hidden = false; emptyEl.hidden = true; ok();
         printBtn.hidden = false;
         var v = parseInt(sym.version, 10);
