@@ -79,7 +79,7 @@ textarea#content:focus-visible, .seg button:focus-visible{ outline:2px solid var
 .prev{ text-align:center; }
 .qr-tile{ background:var(--tile); border:1px solid var(--line); border-radius:12px;
   padding:18px; max-width:380px; margin:0 auto; }
-#qr{ display:block; width:100%; max-width:320px; height:auto; image-rendering:pixelated; margin:0 auto; }
+#qr{ display:block; max-width:100%; height:auto; image-rendering:pixelated; margin:0 auto; }
 @media (prefers-reduced-motion: no-preference){ #qr{ animation:pop .18s ease; } }
 @keyframes pop{ from{ transform:scale(.97); opacity:.4; } }
 .empty{ height:280px; display:flex; align-items:center; justify-content:center;
@@ -130,8 +130,8 @@ textarea#content:focus-visible, .seg button:focus-visible{ outline:2px solid var
       <div class="opt">
         <span class="lab">Pixel size</span>
         <div class="seg" id="size" role="group" aria-label="Pixel size">
-          <button type="button" data-v="256" aria-pressed="false">256</button>
-          <button type="button" data-v="512" aria-pressed="true">512</button>
+          <button type="button" data-v="256" aria-pressed="true">256</button>
+          <button type="button" data-v="512" aria-pressed="false">512</button>
           <button type="button" data-v="1024" aria-pressed="false">1024</button>
         </div>
       </div>
@@ -172,7 +172,7 @@ textarea#content:focus-visible, .seg button:focus-visible{ outline:2px solid var
   var sMod = document.getElementById('sMod');
   var sEc = document.getElementById('sEc');
   var enc = new TextEncoder();
-  var ec = 'M', size = 512;
+  var ec = 'M', size = 256;
 
   function press(groupEl, val){
     Array.prototype.forEach.call(groupEl.children, function(b){
